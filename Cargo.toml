@@ -7,4 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
+itertools = "0.14.0"
+js-sys = "0.3.82"
+serde-wasm-bindgen = "0.6.5"
 wasm-bindgen = "0.2.105"
