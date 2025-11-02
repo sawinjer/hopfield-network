@@ -1,3 +1,5 @@
+use js_sys::Uint8Array;
+
 pub struct Network {
     pub weights: Vec<Vec<f32>>,
 }
@@ -6,6 +8,11 @@ pub struct Network {
 pub enum NetworkCreationError {
     NoMemmoriesProvider,
     MemmoriesHaveNotConsisntentSize,
+}
+
+pub struct NetworkState {
+    pub is_stable: bool,
+    pub data: Uint8Array,
 }
 
 impl Network {
@@ -77,8 +84,19 @@ impl Network {
         new_state
     }
 
-    pub fn is_stable(&self, state: &Vec<i8>) -> bool {
-        state == &self.make_step(state)
+    pub fn is_stable(&self, state: &Vec<i8>) -> NetworkState {
+        let next_state = self.make_step(state);
+
+        NetworkState {
+            is_stable: state == &next_state,
+            data: Uint8Array::from(
+                next_state
+                    .iter()
+                    .map(|i| if *i > 0 { 1 as u8 } else { 0 as u8 })
+                    .collect::<Vec<u8>>()
+                    .as_slice(),
+            ),
+        }
     }
 }
 
@@ -185,6 +203,6 @@ mod tests {
             vec![1.0, -1.0, -1.0, 0.0],
         ]);
 
-        assert!(network.is_stable(&target))
+        assert!(network.is_stable(&target).is_stable)
     }
 }

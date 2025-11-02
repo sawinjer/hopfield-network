@@ -52,8 +52,9 @@ pub fn make_step_of_network(state: Uint8Array, network: JsValue) -> Result<Uint8
 }
 
 #[wasm_bindgen]
-pub fn is_network_stable(state: Uint8Array, network: JsValue) -> bool {
-    let weights: Vec<Vec<f32>> = from_value(network).unwrap();
+pub fn is_network_stable(state: Uint8Array, network: JsValue) -> Result<js_sys::Array, String> {
+    let weights: Vec<Vec<f32>> =
+        from_value(network).map_err(|_| String::from("Failed to parse weights"))?;
     let state: Vec<i8> = state
         .to_vec()
         .iter()
@@ -61,5 +62,9 @@ pub fn is_network_stable(state: Uint8Array, network: JsValue) -> bool {
         .collect();
 
     let network = Network::new(weights);
-    network.is_stable(&state)
+    let result = network.is_stable(&state);
+    Ok(js_sys::Array::of2(
+        &result.is_stable.into(),
+        &result.data.into(),
+    ))
 }
